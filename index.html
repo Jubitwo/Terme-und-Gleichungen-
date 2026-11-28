@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ausmultiplizieren und Ausklammern</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Kalam:wght@400;700&display=swap">
 <style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
 /* Layout: Heftseite auf Karopapier, eine Spalte, Kapitel als Reiter; Aufgaben als Zettel im Raster */
@@ -173,6 +171,119 @@ footer{margin-top:40px;color:var(--muted);font-size:.9rem;display:flex;gap:12px;
 .eqline{font:700 1.5rem var(--f-display);font-variant-numeric:tabular-nums;text-align:center;margin:6px 0}
 .steps{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.95rem;min-height:1.4em}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+
+<style id="lernoptik">
+/* ===== Lernoptik „Karoheft“ v1 – gemeinsame Gestaltung aller Lernseiten (Mathe & Physik) =====
+   Farbe hat Bedeutung, auf jeder Seite gleich:
+   Blau   = das, was du veränderst (Regler, Eingabe, das passende Teil im Bild)
+   Orange = das, was sich dadurch ändert (Ergebnis, Textmarker)
+   Grün = richtig · Rot = noch nicht richtig · Gelb = Merke
+   Schrift: Lexend (für flüssiges Lesen entwickelt). */
+@font-face{font-family:"Lexend";src:url("lernoptik/lexend-regular.woff") format("woff");font-weight:300 449;font-display:swap}
+@font-face{font-family:"Lexend";src:url("lernoptik/lexend-medium.woff") format("woff");font-weight:450 599;font-display:swap}
+@font-face{font-family:"Lexend";src:url("lernoptik/lexend-bold.woff") format("woff");font-weight:600 900;font-display:swap}
+:root{
+  --lo-papier:#f5f8fc; --lo-karo:#dfe7f1; --lo-karte:#ffffff; --lo-tinte:#17212e; --lo-grau:#526173; --lo-linie:#c9d5e2;
+  --lo-blau:#1d5bd8; --lo-blau-hell:#e6eeff; --lo-orange:#e06d06; --lo-orange-hell:#fff0e0; --lo-marker:#ffd6a3;
+  --lo-gruen:#16804c; --lo-gruen-hell:#e1f3e9; --lo-rot:#c4322b; --lo-rot-hell:#fce8e5; --lo-gelb:#ffe27a; --lo-gelb-hell:#fff7d6;
+  --lo-schrift:"Lexend","Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --lo-r-klein:8px; --lo-r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --lo-papier:#111821; --lo-karo:#1a2430; --lo-karte:#18212c; --lo-tinte:#e8eef5; --lo-grau:#9fb0c2; --lo-linie:#2d3b4b;
+  --lo-blau:#7aa7ff; --lo-blau-hell:#1a2a47; --lo-orange:#ffa24d; --lo-orange-hell:#3a2512; --lo-marker:#6b3e12;
+  --lo-gruen:#5fd39a; --lo-gruen-hell:#143223; --lo-rot:#ff8a7e; --lo-rot-hell:#3d1c19; --lo-gelb:#8a7420; --lo-gelb-hell:#2e2810;}}
+
+/* --- Schrift: eine Familie für alles, Zahlen gleich breit --- */
+body,button,input,select,textarea{font-family:var(--lo-schrift)}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+
+/* --- Regler: blau, großer Griff, Wert groß daneben, Anfang und Ende darunter --- */
+.lo-regler{display:inline-flex;flex-direction:column;gap:2px;vertical-align:middle;min-width:min(220px,100%);max-width:100%}
+.lo-regler-zeile{display:flex;align-items:center;gap:10px}
+.lo-regler input[type=range]{flex:1 1 auto;min-width:120px;width:100%}
+.lo-wert{min-width:2.6em;padding:2px 9px;border-radius:999px;background:var(--lo-blau);color:#fff;font:700 1rem/1.5 var(--lo-schrift);text-align:center;white-space:nowrap}
+.lo-regler .lo-wert,.lo-wert{display:inline-block}
+label:has(.lo-regler){flex-wrap:wrap}
+.lo-skala{display:flex;justify-content:space-between;font-size:.78rem;color:var(--lo-grau);padding:0 4px;line-height:1.2}
+input[type=range]{-webkit-appearance:none;appearance:none;height:34px;background:transparent;cursor:pointer;accent-color:var(--lo-blau);margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--lo-blau) var(--lo-fill,50%),var(--lo-linie) var(--lo-fill,50%))}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--lo-linie)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:var(--lo-blau)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fff;border:4px solid var(--lo-blau);box-shadow:0 1px 3px rgba(23,33,46,.35)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--lo-blau);box-shadow:0 1px 3px rgba(23,33,46,.35)}
+input[type=range]:focus-visible{outline:3px solid var(--lo-orange);outline-offset:3px;border-radius:8px}
+
+/* --- Eingabefelder: was du eintippst, ist blau umrandet --- */
+input[type=number],input[type=text],input:not([type]),select{border-color:var(--lo-linie)}
+input[type=number]:focus,input[type=text]:focus,input:not([type]):focus,select:focus{border-color:var(--lo-blau)!important;box-shadow:0 0 0 3px var(--lo-blau-hell);outline:none}
+:focus-visible{outline:3px solid var(--lo-orange);outline-offset:2px}
+
+/* --- Textmarker: was sich gerade geändert hat, leuchtet kurz orange auf --- */
+.lo-neu{animation:lo-marker 1.1s ease-out}
+@keyframes lo-marker{0%{background-color:var(--lo-marker);box-shadow:0 0 0 4px var(--lo-marker)}100%{background-color:transparent;box-shadow:0 0 0 4px transparent}}
+@media (prefers-reduced-motion:reduce){.lo-neu{animation:none;background-color:var(--lo-orange-hell)}}
+
+/* --- Bausteine, die jede Seite nutzen kann --- */
+.lo-merke{background:var(--lo-gelb-hell);border-left:6px solid var(--lo-gelb);border-radius:var(--lo-r-klein);padding:12px 16px}
+.lo-du{color:var(--lo-blau);font-weight:700}
+.lo-folge{color:var(--lo-orange);font-weight:700}
+
+/* --- Tabellen: auf dem Handy als Karten (Spaltenname über dem Wert) --- */
+@media (max-width:600px){
+  table.lo-stapel{min-width:0!important;width:100%}
+  table.lo-stapel thead{display:none}
+  table.lo-stapel tr{display:block;padding:8px 0;border-bottom:1px solid var(--lo-linie)}
+  table.lo-stapel td,table.lo-stapel th{display:block;border:none!important;padding:2px 0!important;text-align:left!important;width:auto!important}
+  table.lo-stapel td:first-child{font-weight:700;font-size:1.05em}
+  table.lo-stapel td:first-child::before{display:none!important}
+  table.lo-stapel td[data-label]::before{content:attr(data-label);display:block;font-size:.75rem;font-weight:500;color:var(--lo-grau)}
+}
+/* --- Druck: Farben behalten, Regler ausblenden --- */
+@media print{.lo-skala,.lo-wert{display:none}}
+</style>
+<style id="lernoptik-seite">
+/* Terme und Gleichungen: vorhandene Farben auf die Lernoptik abbilden (:not(#lo) gewinnt auch gegen den Dunkelmodus-Block) */
+:root:not(#lo){
+  --paper:var(--lo-papier); --grid:var(--lo-karo); --card:var(--lo-karte); --ink:var(--lo-tinte); --muted:var(--lo-grau);
+  --line:var(--lo-linie); --blue:var(--lo-blau); --blue-soft:var(--lo-blau-hell); --sun:var(--lo-gelb);
+  --leaf:#cfe8b0; --red:var(--lo-orange); --pencil:var(--lo-grau);
+  --ok:var(--lo-gruen); --ok-soft:var(--lo-gruen-hell); --bad:var(--lo-rot); --bad-soft:var(--lo-rot-hell);
+  --warn:#a35a00; --warn-soft:var(--lo-orange-hell);
+  --f-display:var(--lo-schrift); --f-body:var(--lo-schrift); --f-hand:var(--lo-schrift);
+}
+body{font-size:18px;line-height:1.6}
+/* Überschriften in Tinte – Blau nur für das, was man anfassen kann */
+h1,h2{color:var(--lo-tinte)}
+h1{letter-spacing:-.01em}
+.eyebrow{text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:500}
+.set-h .no,.lbl{color:var(--lo-tinte)}
+/* Ergebnisse und Hervorhebungen: orange */
+.hl{color:var(--lo-orange)}
+.big{color:var(--lo-tinte)}
+/* Merke: gelb, ruhige Kante statt gestrichelt */
+.merke{border:none;border-left:6px solid var(--lo-gelb);background:var(--lo-gelb-hell);border-radius:8px}
+.merke .tag{position:static;display:inline-block;background:var(--lo-gelb);color:var(--lo-tinte);border-radius:6px;padding:1px 8px;margin-bottom:6px}
+.plain{background:var(--lo-gelb-hell);border-left:6px solid var(--lo-gelb)}
+.note{font-style:normal;font-size:1rem;color:var(--lo-grau);border-left-color:var(--lo-orange)}
+/* Plus/Minus-Knöpfe sind „du änderst“: kräftiger blau */
+.step{border-color:var(--lo-blau)}
+.step button{background:var(--lo-blau);color:#fff}
+.step b{color:var(--lo-blau);font-size:1.15rem}
+/* Interaktive Bilder heben sich als „Ausprobieren“ ab */
+.panel{border-radius:14px;border-color:var(--lo-linie)}
+.panel:has(input[type=range],.step,select){border-top:5px solid var(--lo-blau)}
+/* Aufgabenkarten etwas luftiger */
+.task{border-radius:12px;padding:14px 16px}
+.ans{border-width:2px}
+nav.tabs{border-bottom:2px solid var(--lo-linie)}
+/* Termmaschine/Rechteck: Faktor-Hervorhebung folgt der Farblogik */
+.f{color:var(--lo-blau)}
+.eqline{color:var(--lo-tinte)}
+/* Symbolleiste beim Tippen: Zeichen sind Eingaben → blau */
+.keys button{border-color:var(--lo-blau);color:var(--lo-blau)}
 </style>
 </head>
 <body>
@@ -1221,9 +1332,10 @@ keys.addEventListener('click',e=>{
   const sel=document.getElementById('tm-term'), r=document.getElementById('tm-x'), xv=document.getElementById('tm-xv'), out=document.getElementById('tm-out');
   function upd(){
     const x=+r.value; xv.textContent=x; const t=sel.value;
-    let s=t.replace(/(\d)x/g,'$1 · '+x).replace(/x/g,String(x));
+    const xs='<span class="lo-du">'+(x<0?'('+M.fmt(x)+')':M.fmt(x))+'</span>';
+    let s=t.replace(/(\d)x/g,'$1 · X').replace(/x/g,'X').replace(/X/g,xs);
     const val=M.ev(M.parse(t),{x});
-    out.innerHTML=`${t} &nbsp;→&nbsp; ${s} = ${M.fmt(val)}`;
+    out.innerHTML=`${t.replace(/x/g,'<span class="lo-du">x</span>')} &nbsp;→&nbsp; ${s} = <span class="lo-folge">${M.fmt(val)}</span>`;
   }
   sel.addEventListener('change',upd); r.addEventListener('input',upd); upd();
 })();
@@ -1250,7 +1362,7 @@ keys.addEventListener('click',e=>{
     eqEl.textContent=`${L} = ${Rr}`;
     ops.innerHTML='';
     const done=(a===1&&b===0);
-    if(done){ msg.innerHTML=`Geschafft! <b>x = ${f(c)}</b>. Probe: ${start[0]===1?'':f(start[0])+' · '}${f(c)} ${start[1]<0?'− '+f(-start[1]):'+ '+f(start[1])} = ${f(start[0]*c+start[1])} ✓`; return; }
+    if(done){ msg.innerHTML=`Geschafft! <b class="lo-folge">x = ${f(c)}</b>. Probe: ${start[0]===1?'':f(start[0])+' · '}${f(c)} ${start[1]<0?'− '+f(-start[1]):'+ '+f(start[1])} = ${f(start[0]*c+start[1])} ✓`; return; }
     const list=[];
     if(b!==0){ list.push(['− '+f(Math.abs(b)), -Math.abs(b),'add']); list.push(['+ '+f(Math.abs(b)), Math.abs(b),'add']); }
     if(a!==1){ list.push([': '+f(a), a,'div']); list.push(['· '+f(a), a,'mul']); }
@@ -1284,13 +1396,14 @@ keys.addEventListener('click',e=>{
     svg.setAttribute('viewBox',`0 0 ${Math.max(420,x0+wb+wc+20)} ${y0+h+20}`);
     svg.innerHTML=`<rect x="${x0}" y="${y0}" width="${wb}" height="${h}" fill="var(--leaf)" stroke="var(--ink)"/>
       <rect x="${x0+wb}" y="${y0}" width="${wc}" height="${h}" fill="var(--sun)" stroke="var(--ink)"/>
-      <text x="${x0+wb/2}" y="${y0-9}" text-anchor="middle" fill="var(--ink)">${lb}</text>
-      <text x="${x0+wb+wc/2}" y="${y0-9}" text-anchor="middle" fill="var(--ink)">${c}</text>
-      <text x="${x0-14}" y="${y0+h/2+5}" text-anchor="middle" fill="var(--ink)">${a}</text>
-      <text x="${x0+wb/2}" y="${y0+h/2+6}" text-anchor="middle" font-weight="700" fill="var(--ink)">${useX?a+'x':a*b}</text>
-      <text x="${x0+wb+wc/2}" y="${y0+h/2+6}" text-anchor="middle" font-weight="700" fill="var(--ink)">${a*c}</text>`;
-    if(useX) out.innerHTML=`<div><span class="f">${a}</span> · (x + ${c})</div><div>= <span class="f">${a}</span> · x + <span class="f">${a}</span> · ${c}</div><div>= ${a}x + ${a*c}</div>`;
-    else out.innerHTML=`<div>Produkt: <span class="f">${a}</span> · (${b} + ${c}) = ${a} · ${b+c} = ${a*(b+c)}</div><div>Summe: <span class="f">${a}</span> · ${b} + <span class="f">${a}</span> · ${c} = ${a*b} + ${a*c} = ${a*b+a*c}</div>`;
+      <text x="${x0+wb/2}" y="${y0-9}" text-anchor="middle" font-weight="700" fill="var(--lo-blau)">${lb}</text>
+      <text x="${x0+wb+wc/2}" y="${y0-9}" text-anchor="middle" font-weight="700" fill="var(--lo-blau)">${c}</text>
+      <text x="${x0-14}" y="${y0+h/2+5}" text-anchor="middle" font-weight="700" fill="var(--lo-blau)">${a}</text>
+      <text x="${x0+wb/2}" y="${y0+h/2+6}" text-anchor="middle" font-weight="700" fill="var(--lo-orange)">${useX?a+'x':a*b}</text>
+      <text x="${x0+wb+wc/2}" y="${y0+h/2+6}" text-anchor="middle" font-weight="700" fill="var(--lo-orange)">${a*c}</text>`;
+    const du=v=>'<span class="lo-du">'+v+'</span>', fo=v=>'<span class="lo-folge">'+v+'</span>';
+    if(useX) out.innerHTML=`<div>${du(a)} · (x + ${du(c)})</div><div>= ${du(a)} · x + ${du(a)} · ${du(c)}</div><div>= ${fo(a+'x + '+a*c)}</div>`;
+    else out.innerHTML=`<div>Produkt: ${du(a)} · (${du(b)} + ${du(c)}) = ${a} · ${b+c} = ${fo(a*(b+c))}</div><div>Summe: ${du(a)} · ${du(b)} + ${du(a)} · ${du(c)} = ${a*b} + ${a*c} = ${fo(a*b+a*c)}</div>`;
   }
   [A,B,C,X].forEach(i=>i.addEventListener('input',upd)); upd();
 })();
@@ -1315,5 +1428,67 @@ if(!PAGES.includes(first)){ try{ first=localStorage.getItem(KEY+'-tab')||'terme'
 show(first,false);
 </script>
 
+<script id="lernoptik-js">
+/* ===== Lernoptik „Karoheft“ v1 – Verhalten =====
+   1. Jeder Schieberegler zeigt seinen Wert (falls die Seite ihn nicht schon daneben anzeigt)
+      und Anfang/Ende darunter; die Spur füllt sich blau bis zum Griff.
+   2. Was sich nach einer Eingabe ändert (Ergebnisse mit aria-live oder data-lo-ergebnis),
+      leuchtet kurz orange auf – so sieht man, was der Regler bewirkt. */
+(function(){
+  if(window.__lernoptik) return; window.__lernoptik=true;
+  const fmt=v=>{const n=Number(v);return Number.isFinite(n)?n.toLocaleString('de-DE',{maximumFractionDigits:3}).replace(/^-/,'−'):String(v);};
+  const fill=r=>{const min=+r.min||0,max=r.max===''?100:+r.max,v=+r.value;r.style.setProperty('--lo-fill',(max>min?(v-min)/(max-min)*100:0)+'%');};
+  // Zeigt die Seite den Wert schon in der Nähe an? Dann keine zweite Anzeige.
+  const showsValue=r=>{const box=r.closest('label')||r.parentElement;if(!box)return false;
+    const v=String(r.value),f=fmt(r.value);
+    // eigene Wertanzeige der Seite gleich aussehen lassen wie die Lernoptik-Anzeige
+    const own=[...box.querySelectorAll('b,strong,span,output,em')].find(e=>!e.children.length&&[v,f].includes(e.textContent.trim().replace(/\s*(°|%|cm|mm|m|s|V|A|Ω|W|kg|g|N)$/,'')));
+    if(own){own.classList.add('lo-wert');r._loOwn=own;return true;}
+    const t=(box.textContent||'').replace(/\s+/g,' ');return t.includes(v)||t.includes(f);};
+  function enhance(r){
+    if(r.dataset.lo||r.closest('[data-lo-aus]'))return; r.dataset.lo='1'; fill(r);
+    r.addEventListener('input',()=>fill(r));
+    if(r.dataset.loSkala==='aus')return;
+    const wrap=document.createElement('span');wrap.className='lo-regler';
+    const zeile=document.createElement('span');zeile.className='lo-regler-zeile';
+    const has=showsValue(r);
+    r.parentNode.insertBefore(wrap,r);zeile.appendChild(r);wrap.appendChild(zeile);
+    // eigene Wertanzeige der Seite direkt neben den Regler holen, wenn sie in der Nähe steht
+    const own=r._loOwn; if(own&&!own.contains(wrap)&&!own.querySelector('input')&&(own.parentNode===wrap.parentNode||own.parentNode===wrap.parentNode.parentNode))zeile.appendChild(own);
+    if(!has){const o=document.createElement('output');o.className='lo-wert';o.setAttribute('aria-hidden','true');
+      const unit=r.dataset.einheit?' '+r.dataset.einheit:'';const up=()=>{o.textContent=fmt(r.value)+unit;};up();
+      r.addEventListener('input',up);r.addEventListener('change',up);zeile.appendChild(o);}
+    const sk=document.createElement('span');sk.className='lo-skala';sk.setAttribute('aria-hidden','true');
+    const u=r.dataset.einheit?' '+r.dataset.einheit:'';
+    sk.innerHTML=`<span>${fmt(r.min||0)}${u}</span><span>${fmt(r.max===''?100:r.max)}${u}</span>`;wrap.appendChild(sk);
+    // Wenn die Seite den Wert per Skript setzt, Füllung nachziehen
+    const desc=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+    try{Object.defineProperty(r,'value',{get(){return desc.get.call(this);},set(v){desc.set.call(this,v);fill(this);const o=zeile.querySelector('.lo-wert');if(o)o.textContent=fmt(v)+u;},configurable:true});}catch(e){}
+  }
+  const scan=root=>{(root.querySelectorAll?root:document).querySelectorAll('input[type=range]').forEach(enhance);};
+  // Textmarker für Ergebnisse
+  const BOX='[data-lo-box],.panel,.card,.station,.labor,.stage,.model,.modell,.box,section,article,details,fieldset';
+  let pending=null;
+  function mark(src){
+    const box=src.closest(BOX)||document.body;
+    const targets=[...box.querySelectorAll('[aria-live],[data-lo-ergebnis],output:not(.lo-wert)')].filter(e=>e.offsetParent!==null&&!e.contains(src)&&e.textContent.trim());
+    targets.slice(0,4).forEach(e=>{if(e.dataset.loText===e.textContent)return;e.dataset.loText=e.textContent;e.classList.remove('lo-neu');void e.offsetWidth;e.classList.add('lo-neu');});
+  }
+  function onEdit(e){const t=e.target;if(!(t instanceof HTMLElement))return;
+    if(!t.matches('input[type=range],input[type=number],select,input[type=checkbox],input[type=radio]'))return;
+    clearTimeout(pending);pending=setTimeout(()=>mark(t),120);}
+  function remember(){document.querySelectorAll('[aria-live],[data-lo-ergebnis]').forEach(e=>{e.dataset.loText=e.textContent;});}
+  // Breite Tabellen auf dem Handy als Karten stapeln (Spaltenname über jedem Wert)
+  function stack(){document.querySelectorAll('table').forEach(t=>{if(t.dataset.loTab||t.closest('[data-lo-aus]'))return;
+    const th=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());if(th.length<2)return;t.dataset.loTab='1';
+    t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(th[i]&&!td.hasAttribute('data-label'))td.setAttribute('data-label',th[i]);}));
+    t.classList.add('lo-stapel');});}
+  function start(){scan(document);remember();stack();
+    document.addEventListener('input',onEdit,true);document.addEventListener('change',onEdit,true);
+    new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input[type=range]'))enhance(n);else if(n.querySelector&&n.querySelector('input[type=range]'))scan(n);}})
+      .observe(document.body,{childList:true,subtree:true});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 </body>
 </html>
