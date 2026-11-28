@@ -91,6 +91,17 @@ svg text{font-family:var(--f-body)}
 .set-h .lvl{font-size:1rem;color:var(--blue)}
 .set-h h3{margin:0}
 .set-intro{color:var(--muted);margin:4px 0 10px}
+/* Übungsmaschine: unbegrenzt neue Aufgaben */
+.mehr{margin-top:34px;border:2px solid var(--blue);border-radius:10px;padding:14px 16px;background:var(--card)}
+.mehr-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.mehr-h h3{margin:0}
+.mehr-h p{margin:4px 0 0;color:var(--muted);max-width:60ch}
+.mehr-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lvl-pick{display:inline-flex;border:1.5px solid var(--blue);border-radius:8px;overflow:hidden}
+.lvl-pick button{font:600 .9rem var(--f-display);background:transparent;color:var(--blue);border:none;padding:8px 12px;cursor:pointer}
+.lvl-pick button[aria-pressed="true"]{background:var(--blue);color:var(--paper)}
+.serie{font:700 .95rem var(--f-display);color:var(--ok);min-height:1.3em;margin-top:8px}
+.mehr .grid{margin-top:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .grid.wide{grid-template-columns:1fr}
 .task{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -142,6 +153,19 @@ svg text{font-family:var(--f-body)}
 .words th,.words td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 .words th{font:600 .8rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .words td.op{font:700 1.5rem var(--f-display);color:var(--red);text-align:center;width:48px}
+/* Handy: Tabelle als Karten statt seitlich abgeschnitten */
+@media (max-width:600px){
+  .words{min-width:0}
+  .words thead{display:none}
+  .words tr{display:grid;grid-template-columns:40px 1fr;column-gap:10px;border-bottom:1px solid var(--line);padding:10px 0}
+  .words td{border:none;padding:2px 0}
+  .words td.op{grid-row:span 4;width:auto}
+  .words td:nth-child(n+2)::before{display:block;font:600 .72rem var(--f-display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .words td:nth-child(2)::before{content:"Rechnen heißt"}
+  .words td:nth-child(3)::before{content:"Das Ergebnis heißt"}
+  .words td:nth-child(4)::before{content:"In Textaufgaben"}
+  .words td:nth-child(5)::before{content:"Beispiel"}
+}
 .next{display:flex;justify-content:flex-end;margin-top:28px}
 footer{margin-top:40px;color:var(--muted);font-size:.9rem;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 
@@ -757,10 +781,13 @@ function check(part, input){
   const k=part.k;
   if(k==='num' || k==='eq'){
     const v=M.num(input); if(v===null) return {s:'invalid',m:'Gib eine Zahl ein.'};
-    if(Math.abs(v-part.ans)<1e-9) return R.ok(k==='eq' ? `Richtig! Probe: ${M.fmt(M.ev(M.parse(part.l),{x:part.ans}))} = ${part.r} ✓` : null);
+    if(Math.abs(v-part.ans)<1e-9){
+      if(k==='eq' && part.rx){ const L=M.ev(M.parse(part.l),{x:part.ans}), Rv=M.ev(M.parse(part.rx),{x:part.ans}); return R.ok(`Richtig! Probe: links ${M.fmt(L)}, rechts ${M.fmt(Rv)} ✓`); }
+      return R.ok(k==='eq' ? `Richtig! Probe: ${M.fmt(M.ev(M.parse(part.l),{x:part.ans}))} = ${part.r} ✓` : null);
+    }
     let sp=null; (part.wrongs||[]).forEach(([w,h])=>{ if(h && Math.abs(v-w)<1e-9) sp=h; });
     let m = sp;
-    if(k==='eq'){ const l=M.ev(M.parse(part.l),{x:v}); m = `Probe mit x = ${M.fmt(v)}: links kommt ${M.fmt(l)} heraus, rechts steht ${part.r}. Das ist nicht gleich.` + (sp? '<br>'+sp : ''); return R.bad(m, !!sp); }
+    if(k==='eq'){ const l=M.ev(M.parse(part.l),{x:v}); m = part.rx ? `Probe mit x = ${M.fmt(v)}: links kommt ${M.fmt(l)} heraus, rechts ${M.fmt(M.ev(M.parse(part.rx),{x:v}))}. Das ist nicht gleich.` : `Probe mit x = ${M.fmt(v)}: links kommt ${M.fmt(l)} heraus, rechts steht ${part.r}. Das ist nicht gleich.`; m += (sp? '<br>'+sp : ''); return R.bad(m, !!sp); }
     return R.bad(m, !!sp);
   }
   const n=M.tryParse(input); if(!n) return R.invalid();
@@ -905,6 +932,7 @@ function solText(p){
 function markOk(p,inp,fb,msg,quiet){
   inp.classList.remove('bad','almost'); inp.classList.add('ok');
   fb.innerHTML=`<div class="msg ok">${msg}</div>`;
+  if(isExtra(p)){ if(!quiet) extraWin(p); return; }
   if(!quiet){ store[p.id]='ok'; save(); updateProgress(); }
   refreshCard(p);
 }
@@ -932,7 +960,7 @@ function doCheck(p,inp,fb,page){
   const sb=fb.querySelector('.sol .link');
   if(sb) sb.addEventListener('click',()=>{
     fb.querySelector('.sol').innerHTML=`Lösung: <b>${solText(p)}</b>. Schreibe sie ab und überlege, wie man darauf kommt.`;
-    if(store[p.id]!=='ok'){ store[p.id]='seen'; save(); }
+    if(store[p.id]!=='ok' && !isExtra(p)){ store[p.id]='seen'; save(); }
   });
 }
 
@@ -1038,7 +1066,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ wpop.hidden=true;
 
 /* Fortschritt */
 function updateProgress(){
-  const ids=Object.keys(PARTS); let all=0;
+  const ids=Object.keys(PARTS).filter(id=>!id.startsWith('x-')); let all=0;
   document.querySelectorAll('.tab').forEach(t=>{
     const pg=t.dataset.tab; const mine=ids.filter(id=>pageOf[id]===pg); const ok=mine.filter(id=>store[id]==='ok').length;
     t.querySelector('.n').textContent=mine.length?`${ok}/${mine.length}`:'';
@@ -1047,6 +1075,117 @@ function updateProgress(){
   all=ids.filter(id=>store[id]==='ok').length;
   document.getElementById('allbar').style.width=(ids.length?100*all/ids.length:0)+'%';
   document.getElementById('alltxt').textContent=`${all} von ${ids.length} Aufgaben gelöst`;
+}
+
+/* ---------- Übungsmaschine: neue Zufallsaufgaben je Bereich ----------
+   Nutzt dieselben Aufgabentypen wie die festen Übungen (exp, div, cmp, fac, eq, num, expr),
+   also auch dieselbe Prüfung, Tipps und Fehlererkennung. Zählt nicht zum Fortschritt. */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pk=a=>a[Math.floor(Math.random()*a.length)];
+const nz=(a,b)=>{ let v=0; while(!v) v=ri(a,b); return v; };
+const gcdI=(a,b)=>{ a=Math.abs(a); b=Math.abs(b); while(b) [a,b]=[b,a%b]; return a; };
+const MI='−';
+/* Monome: {c: Zahl, v: 'xy' (Buchstaben sortiert, mehrfach = Potenz)} */
+const mono=(c,v='')=>({c,v:[...v].sort().join('')});
+const mMul=(a,b)=>mono(a.c*b.c,a.v+b.v);
+const varStr=v=>{ const cnt={}; [...v].forEach(ch=>cnt[ch]=(cnt[ch]||0)+1); return Object.keys(cnt).sort().map(k=>k+(cnt[k]===1?'':cnt[k]===2?'²':'³')).join(''); };
+const mStr=m=>{ const vs=varStr(m.v); const a=Math.abs(m.c); const body=vs?(a===1?'':String(a))+vs:String(a); return (m.c<0?MI:'')+body; };
+const polyStr=ms=>ms.map((m,i)=>{ const s=mStr(m); if(i===0) return s; return s.startsWith(MI)?' '+MI+' '+s.slice(1):' + '+s; }).join('');
+const VARS=[['x','y'],['a','b'],['x','z'],['a','c']];
+function rndMono(l,vars,opt={}){ const useVar=opt.forceVar||(!opt.noVar&&Math.random()<.6); const c=opt.pos?ri(1,l===1?9:15):(l===1?ri(1,9):nz(-12,12));
+  return mono(useVar&&Math.abs(c)===1&&l===1?ri(2,9):c, useVar?pk(vars):''); }
+function twoTerms(l,vars){ for(;;){ const a=rndMono(l,vars,{forceVar:true,pos:l===1}), b=rndMono(l,vars,{noVar:Math.random()<.6,pos:l===1&&Math.random()<.6});
+  if(a.v!==b.v || a.v==='') return Math.random()<.5?[a,b]:[b,a]; } }
+const ex={
+  exp(l){ const vars=pk(VARS); const t=twoTerms(l,vars);
+    let f=l===1?mono(ri(2,9)):l===2?(Math.random()<.5?mono(nz(-9,9)):mono(ri(2,6),pk(vars))):mono(nz(-9,9),Math.random()<.5?pk(vars):'');
+    if(f.c===1&&!f.v) f=mono(2); if(l===3&&Math.random()<.25) f=mono(-1);
+    if(l===3&&Math.random()<.4){ const free=['',...vars].filter(v=>!t.some(m=>m.v===v)); if(free.length){ const v=pk(free); t.push(mono(v&&Math.random()<.3?1:nz(-9,9),v)); } }
+    return {k:'exp',f:mStr(f),t:t.map(mStr),pos:Math.random()<.7?'pre':'post',sol:polyStr(t.map(m=>mMul(f,m)))}; },
+  div(l){ const vars=pk(VARS); const q=twoTerms(l,vars); const f=l===1?ri(2,9):nz(-9,9)||2; const F=f===1?3:f;
+    const t=q.map(m=>mono(m.c*F,m.v)); return {k:'div',f:String(F).replace('-',MI),t:t.map(mStr),sol:polyStr(q)}; },
+  cmp(l){ const vars=pk(VARS); let q; do{ q=twoTerms(l,vars); }while(gcdI(q[0].c,q[1].c)!==1); const F=ri(2,l===1?6:12);
+    return {k:'cmp',t:q.map(m=>mStr(mono(m.c*F,m.v))),F:String(F),sol:polyStr(q)}; },
+  fac(l,mode){ const vars=pk(VARS); let q; do{ q=twoTerms(l===1?1:2,vars); }while(gcdI(q[0].c,q[1].c)!==1);
+    let F=mono(ri(2,l===1?6:12)); if(l===3&&Math.random()<.5){ const v=pk(vars); F=mono(F.c,v); }
+    const t=q.map(m=>mMul(F,m)); if(mode==='max'){ const cv=[...t[0].v].filter(ch=>t[1].v.includes(ch)); if(cv.length&&!F.v) F=mono(F.c,''); }
+    let realF=F; if(mode==='max'){ const g=gcdI(t[0].c,t[1].c); const common=[...new Set(t[0].v)].filter(ch=>[...t[1].v].includes(ch)).join(''); realF=mono(g,common); q=t.map(m=>{ let v=m.v; for(const ch of common) v=v.replace(ch,''); return mono(m.c/g,v); }); }
+    return {k:'fac',t:t.map(mStr),F:mStr(realF),mode:mode||'given',sol:`${mStr(realF)} · (${polyStr(q)})`}; },
+  eq(l){ const x=l===1?ri(1,12):l===2?ri(1,15):nz(-9,12);
+    const typ=l===1?pk(['add','sub','mul']):l===2?pk(['lin','lin','linm','div']):pk(['klam','beid','beid','lin']);
+    const S=n=>n<0?MI+Math.abs(n):String(n);
+    if(typ==='add'){ const a=ri(2,20); return {k:'eq',prompt:`x + ${a} = ${x+a}`,l:`x+${a}`,r:String(x+a),ans:x,wrongs:[[x+2*a,`Du hast ${a} addiert. Um + ${a} rückgängig zu machen, rechnest du − ${a}.`]],hints:[`Rechne auf beiden Seiten − ${a}.`]}; }
+    if(typ==='sub'){ const a=ri(2,20); return {k:'eq',prompt:`x − ${a} = ${S(x-a)}`,l:`x-${a}`,r:String(x-a),ans:x,wrongs:[[x-2*a,`Umkehr von − ${a} ist + ${a}.`]],hints:[`Rechne auf beiden Seiten + ${a}.`]}; }
+    if(typ==='mul'){ const a=ri(2,9); return {k:'eq',prompt:`${a}x = ${a*x}`,l:`${a}x`,r:String(a*x),ans:x,wrongs:[[a*x-a,`${a}x bedeutet ${a} · x. Die Umkehrung von · ${a} ist : ${a}.`],[a*a*x,`Teile durch ${a}, statt mal ${a} zu rechnen.`]],hints:[`${a}x heißt ${a} · x. Teile beide Seiten durch ${a}.`]}; }
+    if(typ==='div'){ const a=ri(2,9); return {k:'eq',prompt:`x : ${a} = ${x}`,l:`x/${a}`,r:String(x),ans:a*x,wrongs:[[x/a,`Umkehr von : ${a} ist · ${a}.`],[x+a,`Umkehr von : ${a} ist · ${a}, nicht + ${a}.`]],hints:[`Rechne auf beiden Seiten · ${a}.`]}; }
+    if(typ==='lin'||typ==='linm'){ const a=ri(2,9), b=ri(1,20), m=typ==='linm'; const r=m?a*x-b:a*x+b;
+      return {k:'eq',prompt:`${a}x ${m?'−':'+'} ${b} = ${S(r)}`,l:`${a}x${m?'-':'+'}${b}`,r:String(r),ans:x,
+        wrongs:[[a*x,`${a}x = ${a*x} ist schon richtig. Teile jetzt noch durch ${a}.`],[m?(r-b)/a:(r+b)/a,m?`Zuerst + ${b} rechnen, nicht − ${b}.`:`Zuerst − ${b} rechnen, nicht + ${b}.`]],
+        hints:[m?`Zuerst + ${b} auf beiden Seiten, dann : ${a}.`:`Zuerst − ${b} auf beiden Seiten, dann : ${a}.`]}; }
+    if(typ==='klam'){ const a=ri(2,6), b=nz(-6,8); const r=a*(x+b);
+      return {k:'eq',prompt:`${a} · (x ${b<0?'−':'+'} ${Math.abs(b)}) = ${S(r)}`,l:`${a}*(x+(${b}))`,r:String(r),ans:x,
+        wrongs:[[x+b,`${a} · (x ${b<0?'−':'+'} ${Math.abs(b)}) = ${S(r)} heißt x ${b<0?'−':'+'} ${Math.abs(b)} = ${S(x+b)}. Du musst noch ${b<0?'+':'−'} ${Math.abs(b)} rechnen.`],[(r-b)/a,`Die ${Math.abs(b)} in der Klammer wird auch mit ${a} multipliziert: ${a}x ${b<0?'−':'+'} ${Math.abs(a*b)}.`]],
+        hints:[`Multipliziere zuerst aus: ${a}x ${b<0?'−':'+'} ${Math.abs(a*b)} = ${S(r)}. Oder teile zuerst beide Seiten durch ${a}.`]}; }
+    // x auf beiden Seiten
+    const a=ri(3,9), c=ri(1,a-1), b=nz(-12,12); const d=(a-c)*x+b;
+    const T=(k,n)=>`${k===1?'':k}x`+(n===0?'':` ${n<0?'−':'+'} ${Math.abs(n)}`);
+    return {k:'eq',prompt:`${T(a,b)} = ${T(c,d)}`,l:`${a}x+(${b})`,rx:`${c}x+(${d})`,r:T(c,d),ans:x,
+      wrongs:[[(d-b)/(a+c),`Wenn du ${c===1?'':c}x auf die linke Seite bringst, rechnest du − ${c===1?'':c}x, nicht + ${c===1?'':c}x.`]],
+      hints:[`Bring alle x auf eine Seite: Rechne auf beiden Seiten − ${c===1?'':c}x.`,`Nach − ${c===1?'':c}x steht da: ${T(a-c,b)} = ${S(d)}. Jetzt wie gewohnt weiter.`]}; },
+  wert(l){ const x=l===3?nz(-5,6):ri(1,l===1?9:6); const S=n=>n<0?'('+MI+Math.abs(n)+')':String(n);
+    if(l===1){ const a=ri(2,9), b=ri(1,15); return {k:'num',prompt:`${a}x + ${b} &nbsp; für x = ${x}`,ans:a*x+b,wrongs:[[a+x+b,`${a}x heißt ${a} · x, nicht ${a} + x.`],[a*(x+b),'Punkt vor Strich! Rechne zuerst mal, dann plus.']],hints:[`Setze ${x} für x ein: ${a} · ${x} + ${b}.`]}; }
+    if(l===2){ if(Math.random()<.5){ const a=ri(2,6), b=ri(1,9); return {k:'num',prompt:`${a} · (x + ${b}) &nbsp; für x = ${x}`,ans:a*(x+b),wrongs:[[a*x+b,`Die Klammer zuerst! ${x} + ${b} = ${x+b}, dann · ${a}.`]],hints:[`Setze ${x} ein: ${a} · (${x} + ${b}). Klammer zuerst.`]}; }
+      const b=ri(1,20); return {k:'num',prompt:`x² + ${b} &nbsp; für x = ${x}`,ans:x*x+b,wrongs:[[2*x+b,`x² heißt x · x, also ${x} · ${x}, nicht 2 · ${x}.`]],hints:[`x² = x · x. Setze ${x} ein: ${x} · ${x} + ${b}.`]}; }
+    const a=ri(2,4), b=ri(2,6); return {k:'num',prompt:`${a}x² − ${b}x &nbsp; für x = ${String(x).replace('-',MI)}`,ans:a*x*x-b*x,
+      wrongs:[[-a*x*x-b*x,'Ein Quadrat ist nie negativ: '+S(x)+'² = '+x*x+'.'],[a*x*x+b*x,'Achte auf das Vorzeichen beim zweiten Teil: − '+b+' · '+S(x)+'.']],hints:[`Setze mit Klammer ein: ${a} · ${S(x)}² − ${b} · ${S(x)}.`,`${S(x)}² = ${x*x}. Also ${a} · ${x*x} − ${b} · ${S(x)}.`]}; },
+  zus(l){ const [u,v]=pk(VARS);
+    if(l===1){ const a=ri(2,9), b=ri(2,9); return {k:'expr',form:'sum',prompt:`${a}${u} + ${b}${u}`,src:`${a+b}${u}`,sol:`${a+b}${u}`,wrongs:[[`${a+b}${u}^2`,'Beim Addieren bleibt die Variable gleich: 4 Äpfel + 3 Äpfel = 7 Äpfel.'],[`${a*b}${u}`,'Hier wird addiert, nicht multipliziert.']],hints:[`Addiere die Zahlen vor ${u}: ${a} + ${b}.`]}; }
+    if(l===2){ const a=ri(2,9), b=ri(2,9), c=ri(1,9); const tot=a+c; const sol=polyStr([mono(tot,u),mono(b,v)]);
+      return {k:'expr',form:'sum',prompt:`${a}${u} + ${b}${v} + ${c===1?'':c}${u}`,src:`${tot}${u}+${b}${v}`,sol,wrongs:[[`${a+b+c}${u}${v}`,`${u} und ${v} sind verschiedene Variablen. Nur ${u} mit ${u} zusammenfassen.`],[`${a+b+c}${u}`,`${v} ist eine andere Variable. ${b}${v} bleibt stehen.`]],hints:[`Ordne zuerst: alle ${u} zusammen, alle ${v} zusammen.`]}; }
+    if(Math.random()<.4){ const a=ri(2,9), b=ri(2,9); return {k:'expr',form:'sum',prompt:`${a}${u} · ${b}${v}`,src:`${a*b}${u}${v}`,sol:`${a*b}${u}${v}`,wrongs:[[`${a+b}${u}${v}`,`Zahlen multiplizieren: ${a} · ${b} = ${a*b}.`],[`${a*b}${u}+${v}`,`Bei mal werden die Variablen zusammen geschrieben: ${u} · ${v} = ${u}${v}.`]],hints:['Zahlen mit Zahlen multiplizieren, Buchstaben dahinter schreiben.']}; }
+    const a=ri(3,12), b=ri(1,a+4), c=ri(2,9), d=ri(1,12); const m=[mono(a-b,u),mono(c-d,v)].filter(x=>x.c!==0);
+    const sol=m.length?polyStr(m):'0'; const src=m.length?m.map(x=>`(${x.c})*${x.v}`).join('+'):'0';
+    return {k:'expr',form:'sum',prompt:`${a}${u} + ${c}${v} − ${b===1?'':b}${u} − ${d===1?'':d}${v}`,src,sol,wrongs:[[`${a+b}${u}+${c+d}${v}`,'Achte auf das Minus vor den Summanden: Es gehört zu der Zahl dahinter.']],hints:[`Fasse ${u} mit ${u} zusammen: ${a} − ${b}. Dann ${v} mit ${v}: ${c} − ${d}.`]}; },
+};
+const GEN={
+  terme:l=>[ex.wert(l),ex.wert(l),ex.zus(l),ex.zus(l)],
+  gleichungen:l=>[ex.eq(l),ex.eq(l),ex.eq(l),ex.eq(l)],
+  klammern:l=>[ex.exp(l),ex.exp(l),ex.div(l),ex.fac(l,'given')],
+  s8:l=>[ex.exp(l),ex.div(l),ex.cmp(l),ex.fac(l,'given')],
+  basis:l=>[ex.exp(l),ex.exp(l),ex.div(l),ex.fac(l,'given')],
+  plus:l=>[ex.exp(Math.max(l,2)),ex.exp(3),ex.div(Math.max(l,2)),ex.fac(l,'max')],
+};
+const LVL_NAMES=['Leicht','Mittel','Knifflig'];
+let xRound=0;
+function buildMehr(page){
+  const host=document.getElementById('set-'+page); if(!host||!GEN[page]) return;
+  const box=el('div','mehr'); box.id='mehr-'+page;
+  const head=el('div','mehr-h');
+  head.append(el('div','','<h3>🔁 Übungsmaschine</h3><p>Immer wieder neue Aufgaben zu diesem Bereich. Sie zählen nicht zum Fortschritt – übe, so viel du willst.</p>'));
+  const ctl=el('div','mehr-ctl'); const pickBox=el('span','lvl-pick'); pickBox.setAttribute('role','group'); pickBox.setAttribute('aria-label','Schwierigkeit');
+  let lvl=1; const lb=[];
+  LVL_NAMES.forEach((n,i)=>{ const b=el('button','',n); b.type='button'; b.setAttribute('aria-pressed',i===0); b.onclick=()=>{ lvl=i+1; lb.forEach((x,j)=>x.setAttribute('aria-pressed',j===i)); fill(); }; lb.push(b); pickBox.append(b); });
+  const nb=el('button','btn','Neue Aufgaben'); nb.type='button';
+  ctl.append(pickBox,nb); head.append(ctl);
+  const serie=el('div','serie'); serie.setAttribute('aria-live','polite');
+  const grid=el('div','grid');
+  box.append(head,serie,grid); host.after(box);
+  box._serie=0; box._serieEl=serie;
+  function fill(){
+    Object.keys(PARTS).filter(id=>id.startsWith('x-'+page+'-')).forEach(id=>delete PARTS[id]);
+    grid.innerHTML=''; xRound++;
+    GEN[page](lvl).forEach((raw,i)=>{ raw.lbl='abcdefgh'[i]+')'; raw.id=`x-${page}-${xRound}-${i}`; prepare(raw,'x',i); grid.append(renderCard(raw,page)); });
+    wrapWords(grid);
+  }
+  nb.onclick=fill; fill();
+}
+const isExtra=p=>String(p.id).startsWith('x-');
+function extraWin(p){
+  const box=PARTS[p.id].box; box.classList.add('ok');
+  const m=box.closest('.mehr'); if(!m||p._counted) return; p._counted=true;
+  const n=++m._serie;
+  m._serieEl.textContent=n===1?'⭐ 1 Aufgabe richtig':`⭐ ${n} Aufgaben richtig`+(n%5===0?' – stark, weiter so!':'');
+  if(![...m.querySelectorAll('.task')].some(t=>!t.classList.contains('ok'))) m._serieEl.textContent+=' · Alle gelöst! Tippe auf „Neue Aufgaben“.';
 }
 
 /* Reiter */
@@ -1162,13 +1301,14 @@ document.getElementById('reset-no').addEventListener('click',()=>{ document.getE
 document.getElementById('reset-yes').addEventListener('click',()=>{
   store={}; save();
   document.querySelectorAll('[id^="set-"]').forEach(h=>h.innerHTML='');
-  for(const k in PARTS) delete PARTS[k];
+  for(const k in PARTS) if(!k.startsWith('x-')) delete PARTS[k];
   Object.keys(SETS).forEach(buildSet); document.querySelectorAll('[id^="set-"]').forEach(wrapWords); updateProgress();
   document.getElementById('reset-confirm').hidden=true;
 });
 
 Object.keys(SETS).forEach(buildSet);
 document.querySelectorAll('section.page').forEach(wrapWords);
+Object.keys(GEN).forEach(buildMehr);
 updateProgress();
 let first=(location.hash||'').slice(1);
 if(!PAGES.includes(first)){ try{ first=localStorage.getItem(KEY+'-tab')||'terme'; }catch(e){ first='terme'; } }

@@ -9,6 +9,10 @@ Die Lernseite führt vom Begriffsverständnis zu interaktiven Übungen und gestu
 3. **Klammern** – Rechteck-Labor zum Ausmultiplizieren/Ausklammern und Buch-Einstieg.
 4. **Aufgaben** – Buchaufgaben 1–4 sowie weitere Aufgaben mit den Markierungen ○ und ◐.
 
+## Übungsmaschine
+
+`GEN` in `index.html` erzeugt je Bereich neue Aufgaben in drei Stufen. Sie verwenden dieselben Aufgabentypen wie `SETS` (`num`, `expr`, `eq`, `exp`, `div`, `cmp`, `fac`) und damit dieselbe Prüfung. Gleichungen mit x auf beiden Seiten zeigen die Probe für beide Seiten. Die Ergebnisse werden nicht gespeichert.
+
 ## Datei und Start
 
 [index.html](../index.html) enthält die Bereiche und Werkzeuge. In einem aktuellen Browser öffnen.

@@ -9,6 +9,8 @@ Interaktive Lernseite für die Klassen 7 und 8 zu Termen, Variablen, Gleichungen
 
 Werte in Terme einsetzen, gleichartige Terme zusammenfassen, Gleichungen mit einem Waagenmodell lösen sowie ausmultiplizieren und ausklammern. Anschließend folgen gestufte Aufgaben.
 
+**Übungsmaschine:** Am Ende jedes Bereichs gibt es unbegrenzt neue Zufallsaufgaben in drei Stufen (Leicht, Mittel, Knifflig) – Terme berechnen und zusammenfassen, Gleichungen (bis x auf beiden Seiten), Ausmultiplizieren, Dividieren und Ausklammern. Geprüft wird mit derselben Termprüfung wie bei den festen Aufgaben, inklusive Tipps und Fehlererkennung. Diese Aufgaben zählen nicht zum Fortschritt.
+
 
 ## Online öffnen
 
