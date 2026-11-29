@@ -177,6 +177,8 @@ footer{margin-top:40px;color:var(--muted);font-size:.9rem;display:flex;gap:12px;
 
 
 
+
+
 <style id="lernoptik">
 /* ===== Lernoptik „Karoheft“ v1 – gemeinsame Gestaltung aller Lernseiten (Mathe & Physik) =====
    Farbe hat Bedeutung, auf jeder Seite gleich:
@@ -252,7 +254,7 @@ input[type=number]:focus,input[type=text]:focus,input:not([type]):focus,select:f
 :root:not(#lo){
   --paper:var(--lo-papier); --grid:var(--lo-karo); --card:var(--lo-karte); --ink:var(--lo-tinte); --muted:var(--lo-grau);
   --line:var(--lo-linie); --blue:var(--lo-blau); --blue-soft:var(--lo-blau-hell); --sun:var(--lo-gelb);
-  --leaf:#cfe8b0; --red:var(--lo-orange-text); --pencil:var(--lo-grau);
+  --leaf:#e3f2cf; --red:var(--lo-orange-text); --pencil:var(--lo-grau);
   --ok:var(--lo-gruen); --ok-soft:var(--lo-gruen-hell); --bad:var(--lo-rot); --bad-soft:var(--lo-rot-hell);
   --warn:#a35a00; --warn-soft:var(--lo-orange-hell);
   --f-display:var(--lo-schrift); --f-body:var(--lo-schrift); --f-hand:var(--lo-schrift);
@@ -287,6 +289,14 @@ nav.tabs{border-bottom:2px solid var(--lo-linie)}
 .eqline{color:var(--lo-tinte)}
 /* Symbolleiste beim Tippen: Zeichen sind Eingaben → blau */
 .keys button{border-color:var(--lo-blau);color:var(--lo-blau)}
+/* ---- Level und Lehrkraftseite ---- */
+.stufen-wahl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 14px}
+.stufen-titel{font-weight:700;color:var(--lo-tinte)}
+.stufen-wahl button{min-height:42px;padding:6px 14px;border-radius:999px;border:2px solid var(--lo-blau);background:var(--lo-karte);color:var(--lo-blau);font:700 1rem var(--lo-font,inherit);cursor:pointer}
+.stufen-wahl button[aria-pressed="true"]{background:var(--lo-blau);color:#fff}
+.lvl-pick button{min-height:40px}
+.lehrkraft-link{color:var(--lo-grau);text-decoration:underline;margin-right:auto}
+.lehrkraft-seite p{max-width:70ch}
 </style>
 </head>
 <body>
@@ -295,7 +305,7 @@ nav.tabs{border-bottom:2px solid var(--lo-linie)}
 <div class="wrap">
 <header class="top">
   <div>
-    <div class="eyebrow">Klasse 8 · Terme und Gleichungen · Buch S. 8–9</div>
+    <div class="eyebrow">Mathe · Klasse 8 · Terme und Gleichungen</div>
     <h1>Ausmultiplizieren und Ausklammern</h1>
   </div>
   <div class="overall" aria-label="Gesamtfortschritt">
@@ -309,9 +319,10 @@ nav.tabs{border-bottom:2px solid var(--lo-linie)}
   <button class="tab" role="tab" data-tab="gleichungen">2 Gleichungen <span class="n"></span></button>
   <button class="tab" role="tab" data-tab="klammern">3 Klammern <span class="n"></span></button>
   <button class="tab" role="tab" data-tab="s8">4 Aufgaben 1–4 <span class="n"></span></button>
-  <button class="tab" role="tab" data-tab="basis">5 Aufgaben ○ <span class="n"></span></button>
-  <button class="tab" role="tab" data-tab="plus">6 Aufgaben ◐ <span class="n"></span></button>
+  <button class="tab" role="tab" data-tab="basis">5 Aufgaben 🌱 <span class="n"></span></button>
+  <button class="tab" role="tab" data-tab="plus">6 Aufgaben 🚀 <span class="n"></span></button>
 </nav>
+<div class="stufen-wahl" role="group" aria-label="Dein Level"><span class="stufen-titel">Dein Level:</span><button type="button" data-stufe="1">🌱 Starter</button><button type="button" data-stufe="2">🚀 Könner</button><button type="button" data-stufe="3">🔥 Profi</button></div>
 
 <!-- ============ 1 TERME ============ -->
 <section class="page" id="p-terme" data-page="terme">
@@ -485,26 +496,41 @@ nav.tabs{border-bottom:2px solid var(--lo-linie)}
   <p class="lead">Gib dein Ergebnis ein und drücke <b>Prüfen</b>. Bei Fehlern bekommst du einen Tipp. Nach zwei Versuchen kannst du dir die Lösung anzeigen lassen.</p>
   <div class="note">Du kannst <b>·</b> oder <b>*</b> für mal schreiben, <b>:</b> oder <b>/</b> für geteilt, und <b>x²</b> oder <b>x^2</b>. Den Malpunkt vor einer Variablen oder Klammer darfst du weglassen.</div>
   <div id="set-s8"></div>
-  <div class="next"><button class="btn" data-go="basis">Weiter zu Aufgaben 5–8 ○ →</button></div>
+  <div class="next"><button class="btn" data-go="basis">Weiter zu Aufgaben 5–8 🌱 →</button></div>
 </section>
 
 <!-- ============ 5 AUFGABEN ○ ============ -->
 <section class="page" id="p-basis" data-page="basis" hidden>
-  <h2>Aufgaben 5 bis 8 ○</h2>
+  <h2>Aufgaben 5 bis 8 🌱 Starter</h2>
   <p class="lead">Die Aufgaben aus der linken Spalte auf Seite 9.</p>
   <div id="set-basis"></div>
-  <div class="next"><button class="btn" data-go="plus">Weiter zu den Aufgaben ◐ →</button></div>
+  <div class="next"><button class="btn" data-go="plus">Weiter zu den Aufgaben 🚀 →</button></div>
 </section>
 
 <!-- ============ 6 AUFGABEN ◐ ============ -->
 <section class="page" id="p-plus" data-page="plus" hidden>
-  <h2>Aufgaben 5 bis 9 ◐</h2>
+  <h2>Aufgaben 5 bis 9 🚀 Könner</h2>
   <p class="lead">Die schwierigeren Aufgaben aus der rechten Spalte, mit negativen Zahlen und Potenzen.</p>
   <div class="note"><b>Achtung:</b> x · x = x², &nbsp; x · xy = x²y, &nbsp; −1 · (a − b) = −a + b</div>
   <div id="set-plus"></div>
 </section>
 
+<section class="page lehrkraft-seite" data-page="lehrkraft" hidden>
+  <h2>👩‍🏫 Für Lehrkräfte und Eltern</h2>
+  <p>Diese Seite ist für Erwachsene. Die Lernseiten bleiben dadurch kurz.</p>
+  <h3>Bezug zum Buch</h3>
+  <p>Die Seite begleitet das Schulbuch, Klasse 8, Kapitel Terme und Gleichungen, Buch S. 8–9 (Einstieg mit den Rechtecken, Aufgaben 1–4, „Alles klar?“, Aufgaben 5–9 in den Niveaus ○ und ◐). Auf der Lernseite heißen die Niveaus 🌱 und 🚀.</p>
+  <h3>Level</h3>
+  <p>Über „Dein Level“ wählen Lernende 🌱 Starter, 🚀 Könner oder 🔥 Profi. Das Level steuert die Übungsmaschine (Zahlenbereich, Anzahl der Schritte, negative Zahlen). Die Buchaufgaben bleiben gleich und zählen für den Fortschritt.</p>
+  <h3>Bildungsplan</h3>
+  <p>Leitidee Zahl – Variable – Operation (Bildungsplan 2016 Baden-Württemberg, Sekundarstufe I, Standards Klasse 7/8/9): Terme aufstellen, umformen, ausmultiplizieren und ausklammern; lineare Gleichungen lösen.</p>
+  <h3>Daten</h3>
+  <p>Keine Anmeldung, keine externen Dienste. Antworten und gewähltes Level werden nur im Browser auf diesem Gerät gespeichert und lassen sich unten zurücksetzen.</p>
+  <p><button class="btn" data-go="terme">← Zur Lernseite</button></p>
+</section>
+
 <footer>
+  <a class="lehrkraft-link" href="#lehrkraft">👩‍🏫 Für Lehrkräfte</a>
   <span>Dein Stand wird nur auf diesem Gerät gespeichert.</span>
   <button class="link" id="reset">Alle Antworten zurücksetzen</button>
   <span id="reset-confirm" hidden>Wirklich alles löschen? <button class="link" id="reset-yes">Ja, löschen</button> · <button class="link" id="reset-no">Abbrechen</button></span>
@@ -989,7 +1015,7 @@ function buildSet(setKey){
   SETS[setKey].forEach((g,gi)=>{
     const sec=el('div','set');
     const h=el('div','set-h');
-    h.append(el('span','no',g.no)); if(g.lvl) h.append(el('span','lvl',g.lvl)); h.append(el('h3','',g.title));
+    h.append(el('span','no',g.no)); if(g.lvl) h.append(el('span','lvl',g.lvl==='○'?'🌱':g.lvl==='◐'?'🚀':g.lvl==='●'?'🔥':g.lvl)); h.append(el('h3','',g.title));
     sec.append(h);
     if(g.plain) sec.append(el('p','plain','<b>Das heißt:</b> '+g.plain));
     if(g.intro) sec.append(el('p','set-intro',g.intro));
@@ -1269,22 +1295,28 @@ const GEN={
   basis:l=>[ex.exp(l),ex.exp(l),ex.div(l),ex.fac(l,'given')],
   plus:l=>[ex.exp(Math.max(l,2)),ex.exp(3),ex.div(Math.max(l,2)),ex.fac(l,'max')],
 };
-const LVL_NAMES=['Leicht','Mittel','Knifflig'];
+const LVL_NAMES=['🌱 Starter','🚀 Könner','🔥 Profi'];
+let STUFE=1; try{ const g=+localStorage.getItem(KEY+'-stufe'); if(g>=1&&g<=3) STUFE=g; }catch(e){}
+const STUFEN_BOXEN=[];
+function setStufe(n){ STUFE=n; try{ localStorage.setItem(KEY+'-stufe',n); }catch(e){}
+  document.querySelectorAll('.stufen-wahl button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.stufe===n));
+  STUFEN_BOXEN.forEach(f=>f(n)); }
 let xRound=0;
 function buildMehr(page){
   const host=document.getElementById('set-'+page); if(!host||!GEN[page]) return;
   const box=el('div','mehr'); box.id='mehr-'+page;
   const head=el('div','mehr-h');
-  head.append(el('div','','<h3>🔁 Übungsmaschine</h3><p>Immer wieder neue Aufgaben zu diesem Bereich. Sie zählen nicht zum Fortschritt – übe, so viel du willst.</p>'));
+  head.append(el('div','','<h3>🔁 Übungsmaschine</h3><p>Immer neue Aufgaben. Wähle dein Level und übe, so viel du willst.</p>'));
   const ctl=el('div','mehr-ctl'); const pickBox=el('span','lvl-pick'); pickBox.setAttribute('role','group'); pickBox.setAttribute('aria-label','Schwierigkeit');
-  let lvl=1; const lb=[];
-  LVL_NAMES.forEach((n,i)=>{ const b=el('button','',n); b.type='button'; b.setAttribute('aria-pressed',i===0); b.onclick=()=>{ lvl=i+1; lb.forEach((x,j)=>x.setAttribute('aria-pressed',j===i)); fill(); }; lb.push(b); pickBox.append(b); });
+  let lvl=STUFE; const lb=[];
+  LVL_NAMES.forEach((n,i)=>{ const b=el('button','',n); b.type='button'; b.setAttribute('aria-pressed',i+1===lvl); b.onclick=()=>setStufe(i+1); lb.push(b); pickBox.append(b); });
   const nb=el('button','btn','Neue Aufgaben'); nb.type='button';
   ctl.append(pickBox,nb); head.append(ctl);
   const serie=el('div','serie'); serie.setAttribute('aria-live','polite');
   const grid=el('div','grid');
   box.append(head,serie,grid); host.after(box);
   box._serie=0; box._serieEl=serie;
+  STUFEN_BOXEN.push(n=>{ if(n===lvl) return; lvl=n; lb.forEach((x,j)=>x.setAttribute('aria-pressed',j+1===n)); fill(); });
   function fill(){
     Object.keys(PARTS).filter(id=>id.startsWith('x-'+page+'-')).forEach(id=>delete PARTS[id]);
     grid.innerHTML=''; xRound++;
@@ -1303,7 +1335,7 @@ function extraWin(p){
 }
 
 /* Reiter */
-const PAGES=['terme','gleichungen','klammern','s8','basis','plus'];
+const PAGES=['terme','gleichungen','klammern','s8','basis','plus','lehrkraft'];
 function show(pg,scroll){
   if(!PAGES.includes(pg)) pg='terme';
   document.querySelectorAll('section.page').forEach(s=>s.hidden=(s.dataset.page!==pg));
@@ -1313,6 +1345,9 @@ function show(pg,scroll){
   if(scroll) window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>show(t.dataset.tab,true)));
+document.querySelectorAll('.stufen-wahl button').forEach(b=>{ b.setAttribute('aria-pressed',+b.dataset.stufe===STUFE); b.addEventListener('click',()=>setStufe(+b.dataset.stufe)); });
+document.querySelectorAll('a[href="#lehrkraft"]').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); show('lehrkraft',true); }));
+window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(PAGES.includes(h)) show(h,true); });
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go,true)));
 
 /* Symbolleiste unter dem aktiven Eingabefeld */
@@ -1475,6 +1510,7 @@ show(first,false);
   function mark(src){
     const box=src.closest(BOX)||document.body;
     const targets=[...box.querySelectorAll('[aria-live],[data-lo-ergebnis],output:not(.lo-wert)')].filter(e=>e.offsetParent!==null&&!e.contains(src)&&e.textContent.trim()&&e.textContent.length<400&&!e.querySelector('section,article,h1,h2,h3,.lab,.panel,input,button'));
+    watchMinText(box);liveZoom(box);
     targets.slice(0,4).forEach(e=>{if(e.dataset.loText===e.textContent)return;e.dataset.loText=e.textContent;e.classList.remove('lo-neu');void e.offsetWidth;e.classList.add('lo-neu');});
   }
   function onEdit(e){const t=e.target;if(!(t instanceof HTMLElement))return;
@@ -1488,7 +1524,7 @@ show(first,false);
     t.classList.add('lo-stapel');});}
   function start(){scan(document);remember();stack();
     document.addEventListener('input',onEdit,true);document.addEventListener('change',onEdit,true);
-    new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input[type=range]'))enhance(n);else if(n.querySelector&&n.querySelector('input[type=range]'))scan(n);}})
+    watchZoom(document);watchMinText(document);watchLive();document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a');if(b)setTimeout(()=>{watchLive();document.querySelectorAll(document.documentElement.dataset.loZoomIn||'#lo-nichts').forEach(x=>x.offsetParent&&liveZoom(x));},350);},true);new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('svg[data-lo-zoom]'))watchZoom(n.parentNode);if(n.matches&&n.matches('svg'))watchMinText(n.parentNode||document);else if(n.querySelector&&n.querySelector('svg'))watchMinText(n);else if(n.querySelector&&n.querySelector('svg[data-lo-zoom]'))watchZoom(n);if(n.matches&&n.matches('input[type=range]'))enhance(n);else if(n.querySelector&&n.querySelector('input[type=range]'))scan(n);}})
       .observe(document.body,{childList:true,subtree:true});}
   // Werkzeug für Seiten: färbt in einem Ergebnistext eingestellte Zahlen blau und das Ergebnis nach dem letzten = orange
   function faerbe(el,werte){if(!el)return;const set=new Set((werte||[]).map(v=>fmt(v)).concat((werte||[]).map(String)));
@@ -1502,7 +1538,36 @@ show(first,false);
         parts.push(document.createTextNode(t.slice(last,m.index)));const sp=document.createElement('span');sp.className=cls;sp.textContent=m[0];parts.push(sp);last=m.index+m[0].length;}
       before=(before+t).slice(-20);
       if(!parts.length)return;parts.push(document.createTextNode(t.slice(last)));const f=document.createDocumentFragment();parts.forEach(x=>f.appendChild(x));n.parentNode.replaceChild(f,n);});}
-  window.Lernoptik={faerbe,fmt};
+  // Zeichnung auf ihren Inhalt zuschneiden: viele Bilder sind für eine breite Fläche gebaut, nutzen aber nur einen Teil.
+  // Ergebnis: größere Formen und lesbare Beschriftungen, besonders am Handy. maxZoom begrenzt die Vergrößerung.
+  let zoomSvg=function(svg,maxZoom){if(!svg||!svg.getBBox)return;try{const vb=svg.viewBox&&svg.viewBox.baseVal;if(!vb||!vb.width)return;
+    const bb=svg.getBBox();if(!bb.width||!bb.height)return;const pad=Math.max(8,Math.min(vb.width,vb.height)*0.03);
+    let w=bb.width+2*pad,h=bb.height+2*pad;const z=Math.min(vb.width/w,maxZoom||2.2);if(z<1.15)return;
+    const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;w=Math.max(w,vb.width/z);h=Math.max(h,bb.height+2*pad);
+    svg.setAttribute('viewBox',`${(cx-w/2).toFixed(1)} ${(cy-h/2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);svg.dataset.loZoomFaktor=z.toFixed(2);}catch(e){}};
+  // Automatisch: <svg data-lo-zoom="2.4"> wird zugeschnitten, sobald es sichtbar ist (auch wenn es versteckt erzeugt wurde)
+  const zio='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){zoomSvg(e.target,+e.target.dataset.loZoom||2.2);if(e.target.dataset.loZoomDone)zio.unobserve(e.target);}}),{rootMargin:'200px'}):null;
+  // Mindestschriftgröße in Zeichnungen: kein Text wird am Bildschirm kleiner als min Pixel
+  function minText(svg,min){try{const vb=svg.viewBox&&svg.viewBox.baseVal;const w=svg.getBoundingClientRect().width;if(!vb||!vb.width||!w)return;const k=w/vb.width;
+    svg.querySelectorAll('text').forEach(t=>{const fs=parseFloat(getComputedStyle(t).fontSize)||12;if(fs*k<min)t.style.fontSize=(min/k).toFixed(1)+'px';});}catch(e){}}
+  const _zoom=zoomSvg;zoomSvg=function(svg,max){_zoom(svg,max);minText(svg,+(svg.dataset.loMintext||12));if(svg.getAttribute('viewBox')!==svg.dataset.loVb0)svg.dataset.loZoomDone='1';};
+  function watchZoom(root){(root.querySelectorAll?root:document).querySelectorAll('svg[data-lo-zoom]:not([data-lo-zoom-seen])').forEach(svg=>{svg.dataset.loZoomSeen='1';svg.dataset.loVb0=svg.getAttribute('viewBox')||'';if(zio)zio.observe(svg);else zoomSvg(svg,+svg.dataset.loZoom);});}
+  // Nur Mindestschrift (ohne Zuschneiden) für Zeichnungen, die sich live verändern: <svg data-lo-mintext="12">
+  const mio='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)minText(e.target,+e.target.dataset.loMintext||+document.documentElement.dataset.loMintextPx||12);}),{rootMargin:'200px'}):null;
+  // Bereiche mit Mindestschrift: <html data-lo-mintext-in=".discovery"> – gilt für alle Zeichnungen darin, auch neu erzeugte
+  const mtSel=()=>{const z=document.documentElement.dataset.loMintextIn;return 'svg[data-lo-mintext]:not([data-lo-zoom])'+(z?','+z.split(',').map(x=>x.trim()+' svg[viewBox]:not([data-lo-zoom])').join(','):'');};
+  function watchMinText(root){(root.querySelectorAll?root:document).querySelectorAll(mtSel()).forEach(svg=>{if(!svg.dataset.loMtSeen){svg.dataset.loMtSeen='1';mio&&mio.observe(svg);}minText(svg,+svg.dataset.loMintext||+document.documentElement.dataset.loMintextPx||12);});}
+  // Live-Zuschnitt für Bereiche <html data-lo-zoom-in=".discovery">: nach jeder Änderung aus der Originalgröße neu berechnen
+  function liveZoom(root){const z=document.documentElement.dataset.loZoomIn;if(!z)return;
+    (root.querySelectorAll?root:document).querySelectorAll(z.split(',').map(x=>x.trim()+' svg[viewBox]').join(',')).forEach(svg=>{
+      if(svg.closest('[data-lo-zoom]')&&svg.dataset.loZoom)return;if(!svg.getBoundingClientRect().width)return;
+      if(svg.dataset.loVbLive===undefined||svg.getAttribute('viewBox')!==svg.dataset.loVbSet)svg.dataset.loVbLive=svg.getAttribute('viewBox');
+      const mx=+document.documentElement.dataset.loZoomMax||2,mp=+document.documentElement.dataset.loMintextPx||12;
+      // zuschneiden → Schrift anheben → mit der größeren Schrift noch einmal zuschneiden, damit nichts abgeschnitten wird
+      svg.setAttribute('viewBox',svg.dataset.loVbLive);_zoom(svg,mx);minText(svg,mp);svg.setAttribute('viewBox',svg.dataset.loVbLive);_zoom(svg,mx);minText(svg,mp);svg.dataset.loVbSet=svg.getAttribute('viewBox');});}
+  const lzo='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)liveZoom(e.target);}),{rootMargin:'100px'}):null;
+  function watchLive(){const z=document.documentElement.dataset.loZoomIn;if(!z||!lzo)return;document.querySelectorAll(z).forEach(b=>{if(!b.dataset.loLzSeen){b.dataset.loLzSeen='1';lzo.observe(b);}});}
+  window.Lernoptik={faerbe,fmt,zoomSvg,watchZoom,watchMinText,liveZoom};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
